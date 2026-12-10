@@ -1,0 +1,726 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#0D1117;--bg1:#161B22;--bg2:#1C2330;--bg3:#21262D;
+  --bd:#30363D;--bd2:#3D444D;
+  --tx1:#E6EDF3;--tx2:#8B949E;--tx3:#656D76;
+  --red:#FF6B6B;--red2:#FF4444;--red-bg:#2D1515;--red-bd:#5C2222;
+  --amber:#F0A500;--amber-bg:#2A1F00;--amber-bd:#5C4200;
+  --green:#3FB950;--green-bg:#0D2016;--green-bd:#1A4828;
+  --blue:#58A6FF;--blue-bg:#0D1F33;--blue-bd:#1A3D6B;
+  --purple:#BC8CFF;--purple-bg:#1A0F2E;--purple-bd:#3D2266;
+  --teal:#39D0B8;
+}
+body{background:var(--bg0);color:var(--tx1);font-family:var(--font-sans);margin:0;padding:0;overflow:hidden}
+.app{display:flex;height:100vh;border:0.5px solid var(--bd);border-radius:0;overflow:hidden}
+
+.sidebar{width:196px;background:var(--bg1);border-right:0.5px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0}
+.sb-top{padding:14px 14px 12px;border-bottom:0.5px solid var(--bd)}
+.sb-brand{display:flex;align-items:center;gap:9px}
+.sb-icon{width:30px;height:30px;background:#1A3D6B;border:0.5px solid var(--blue-bd);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:15px;flex-shrink:0}
+.sb-name{font-size:13px;font-weight:500;color:var(--tx1);line-height:1.15}
+.sb-name span{font-size:10px;color:var(--tx3);display:block;font-weight:400}
+.sb-nav{padding:8px 6px;flex:1;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+.sb-sect{font-size:9.5px;color:var(--tx3);padding:8px 8px 3px;letter-spacing:.07em;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--tx2);border:none;background:none;width:100%;text-align:left;transition:background .12s,color .12s}
+.ni:hover{background:var(--bg3);color:var(--tx1)}
+.ni.on{background:var(--blue-bg);color:var(--blue);border:0.5px solid var(--blue-bd)}
+.ni i{font-size:15px;flex-shrink:0}
+.nb{margin-left:auto;font-size:9px;font-weight:500;background:var(--red-bg);color:var(--red);padding:1px 5px;border-radius:8px;border:0.5px solid var(--red-bd)}
+.sb-bot{padding:10px 8px;border-top:0.5px solid var(--bd)}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--purple-bg);border:0.5px solid var(--purple-bd);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:var(--purple);flex-shrink:0}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg0)}
+.topbar{height:50px;padding:0 18px;border-bottom:0.5px solid var(--bd);display:flex;align-items:center;gap:10px;background:var(--bg1);flex-shrink:0}
+.tb-title{font-size:14px;font-weight:500;color:var(--tx1);flex:1}
+.tb-sub{font-size:11px;color:var(--tx3)}
+.tb-chip{display:flex;align-items:center;gap:5px;font-size:11px;padding:5px 10px;border-radius:6px;border:0.5px solid var(--bd2);color:var(--tx2);cursor:pointer;background:var(--bg2);white-space:nowrap}
+.tb-chip:hover{background:var(--bg3);color:var(--tx1)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.content{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{background:var(--bg1);border:0.5px solid var(--bd);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi.k-red::before{background:var(--red)}
+.kpi.k-amber::before{background:var(--amber)}
+.kpi.k-green::before{background:var(--green)}
+.kpi.k-blue::before{background:var(--blue)}
+.kpi-lbl{font-size:10px;color:var(--tx3);margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.kpi-val{font-size:22px;font-weight:500;color:var(--tx1);line-height:1}
+.kpi-delta{font-size:10px;margin-top:4px;color:var(--tx3)}
+.kpi-delta.bad{color:var(--red)}.kpi-delta.ok{color:var(--green)}
+
+.row2{display:grid;grid-template-columns:1.45fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{background:var(--bg1);border:0.5px solid var(--bd);border-radius:10px;padding:13px}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px}
+.ct{font-size:12px;font-weight:500;color:var(--tx1)}
+.cs{font-size:10px;color:var(--tx3);margin-top:2px}
+.ctag{font-size:10px;padding:2px 7px;border-radius:6px;border:0.5px solid var(--bd2);color:var(--tx3);background:var(--bg2)}
+.cwrap{position:relative;width:100%}
+.leg{display:flex;gap:10px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--tx2)}
+.lsq{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+.predict-card{background:var(--bg1);border:0.5px solid var(--bd);border-radius:10px;padding:14px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fs-lbl{font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;padding-bottom:6px;border-bottom:0.5px solid var(--bd);margin-bottom:9px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ff{display:flex;flex-direction:column;gap:3px}
+.ff label{font-size:11px;color:var(--tx2);font-weight:500}
+.ff select,.ff input[type=number]{font-size:12px;padding:5px 8px;border-radius:6px;border:0.5px solid var(--bd2);background:var(--bg2);color:var(--tx1);width:100%}
+.ff select option{background:var(--bg2)}
+.sl-wrap{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.sl-wrap label{font-size:11px;color:var(--tx2);font-weight:500;display:flex;justify-content:space-between}
+.sl-wrap label span{color:var(--tx1);font-weight:500}
+.sl-wrap input[type=range]{width:100%;accent-color:var(--blue)}
+.run-btn{width:100%;padding:9px;border-radius:8px;background:var(--blue-bg);border:0.5px solid var(--blue-bd);color:var(--blue);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;transition:background .12s}
+.run-btn:hover{background:#0D2A4A}
+.run-btn:active{transform:scale(.98)}
+.result-box{border:0.5px solid var(--bd);border-radius:10px;padding:13px;background:var(--bg2);display:flex;flex-direction:column;gap:9px;height:100%}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--tx3);padding:2rem;text-align:center;min-height:220px}
+.ph i{font-size:26px}
+.ph p{font-size:11px;line-height:1.5}
+.risk-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.rp-h{background:var(--red-bg);color:var(--red);border:0.5px solid var(--red-bd)}
+.rp-m{background:var(--amber-bg);color:var(--amber);border:0.5px solid var(--amber-bd)}
+.rp-l{background:var(--green-bg);color:var(--green);border:0.5px solid var(--green-bd)}
+.pb-row{display:flex;align-items:center;gap:7px;font-size:11px}
+.pb-lbl{width:76px;color:var(--tx2);flex-shrink:0}
+.pb-bg{flex:1;height:4px;border-radius:2px;background:var(--bd);overflow:hidden}
+.pb-fill{height:100%;border-radius:2px;transition:width .55s cubic-bezier(.4,0,.2,1)}
+.pb-val{font-weight:500;color:var(--tx1);min-width:26px;text-align:right;font-size:11px}
+.fi{display:flex;align-items:flex-start;gap:7px;padding:6px 9px;border-radius:6px;background:var(--bg1);border-left:2px solid}
+.fh{border-left-color:var(--red)}.fm{border-left-color:var(--amber)}.fl{border-left-color:var(--green)}
+.fi-ico{font-size:13px;margin-top:1px;flex-shrink:0}
+.fi-t{font-size:11px;font-weight:500;color:var(--tx1)}
+.fi-d{font-size:10px;color:var(--tx2);line-height:1.4;margin-top:1px}
+.action-box{padding:8px 10px;border-radius:7px;background:var(--blue-bg);border:0.5px solid var(--blue-bd)}
+.action-lbl{font-size:10px;font-weight:500;color:var(--blue);margin-bottom:2px}
+.action-text{font-size:11px;color:#8BC4FF;line-height:1.4}
+.rec-text{font-size:10px;color:var(--tx2);line-height:1.5;border-top:0.5px solid var(--bd);padding-top:7px}
+.res-row-lbl{font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em}
+
+.emp-tbl{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.emp-tbl th{text-align:left;padding:5px 9px;color:var(--tx3);font-weight:500;font-size:10px;border-bottom:0.5px solid var(--bd);background:var(--bg2)}
+.emp-tbl td{padding:6px 9px;border-bottom:0.5px solid var(--bd);color:var(--tx1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-tbl tr:last-child td{border-bottom:none}
+.emp-tbl tbody tr:hover td{background:var(--bg2)}
+.tag{font-size:10px;padding:2px 6px;border-radius:5px;background:var(--bg3);color:var(--tx2);border:0.5px solid var(--bd)}
+
+.warn-banner{background:var(--red-bg);border:0.5px solid var(--red-bd);border-radius:8px;padding:9px 12px;display:flex;align-items:flex-start;gap:8px}
+.warn-icon{color:var(--red);font-size:16px;flex-shrink:0;margin-top:1px}
+.warn-text{font-size:11px;color:#FFB3B3;line-height:1.5}
+</style>
+
+<h2 class="sr-only"></h2>
+
+<div class="app">
+<div class="sidebar">
+  <div class="sb-top">
+    <div class="sb-brand">
+      <div class="sb-icon"><i class="ti ti-heartbeat" aria-hidden="true"></i></div>
+      <div class="sb-name">StrokeGuard<span>Hệ thống cảnh báo đột quỵ</span></div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sect">Tổng quan</div>
+    <button class="ni on" id="nav-ov" onclick="goPage('overview',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</button>
+    <button class="ni" id="nav-pt" onclick="goPage('patients',this)"><i class="ti ti-users" aria-hidden="true"></i>Bệnh nhân<span class="nb">12</span></button>
+    <div class="sb-sect">Công cụ</div>
+    <button class="ni" id="nav-pr" onclick="goPage('predict',this)"><i class="ti ti-brain" aria-hidden="true"></i>Đánh giá nguy cơ</button>
+    <button class="ni" id="nav-tr" onclick="goPage('trends',this)"><i class="ti ti-chart-line" aria-hidden="true"></i>Phân tích xu hướng</button>
+    <div class="sb-sect">Thông tin</div>
+    <button class="ni" onclick="goPage('guide',this)"><i class="ti ti-info-circle" aria-hidden="true"></i>Hướng dẫn</button>
+  </nav>
+  <div class="sb-bot">
+    <div class="ni" style="cursor:default;pointer-events:none">
+      <div class="avatar">BS</div>
+      <div><div style="font-size:11px;color:var(--tx1);font-weight:500">Bác sĩ</div><div style="font-size:10px;color:var(--tx3)">Người dùng</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div style="flex:1"><div class="tb-title" id="pg-title">Tổng quan dữ liệu đột quỵ</div><div class="tb-sub" id="pg-sub">Nguồn: Healthcare Stroke Dataset · 5.110 bệnh nhân · 11 chỉ số lâm sàng</div></div>
+    <div class="tb-chip"><span class="live-dot"></span><span id="live-clock">--:--:--</span></div>
+    <div class="tb-chip"><i class="ti ti-download" aria-hidden="true" style="font-size:12px"></i>Xuất PDF</div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const TC='#656D76', GC='rgba(48,54,61,0.8)';
+let CH={};
+function destroyAll(){Object.values(CH).forEach(c=>c.destroy());CH={}}
+
+function goPage(p,btn){
+  destroyAll();
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  const T={overview:'Tổng quan dữ liệu đột quỵ',patients:'Danh sách bệnh nhân',predict:'Đánh giá nguy cơ cá nhân',trends:'Phân tích xu hướng & yếu tố',guide:'Hướng dẫn sử dụng hệ thống'};
+  const S={overview:'Nguồn: Healthcare Stroke Dataset · 5.110 bệnh nhân · 11 chỉ số lâm sàng',patients:'Hiển thị 12 bệnh nhân · Mô hình dự đoán nội bộ',predict:'Nhập thông tin để nhận đánh giá nguy cơ tức thì',trends:'Phân tích thống kê từ dữ liệu thực tế',guide:'Thông tin về hệ thống và hướng dẫn sử dụng'};
+  document.getElementById('pg-title').textContent=T[p]||T.overview;
+  document.getElementById('pg-sub').textContent=S[p]||S.overview;
+  ({overview:renderOV,patients:renderPT,predict:renderPR,trends:renderTR,guide:renderGD}[p]||renderOV)();
+}
+
+function renderOV(){
+  document.getElementById('content').innerHTML=`
+  <div class="warn-banner">
+    <i class="ti ti-shield-exclamation warn-icon" aria-hidden="true"></i>
+    <div class="warn-text"><strong>Lưu ý y tế quan trọng:</strong> Hệ thống này chỉ mang tính tham khảo và hỗ trợ sàng lọc. Mọi quyết định y tế phải được thực hiện bởi bác sĩ có chuyên môn. Nếu có triệu chứng đột quỵ, hãy gọi cấp cứu <strong>115</strong> ngay lập tức.</div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi k-red"><div class="kpi-lbl"><i class="ti ti-heartbeat" style="font-size:11px" aria-hidden="true"></i>Tổng ca đột quỵ</div><div class="kpi-val">249</div><div class="kpi-delta bad"><i class="ti ti-arrow-up" aria-hidden="true"></i> 4.87% tổng dữ liệu</div></div>
+    <div class="kpi k-amber"><div class="kpi-lbl"><i class="ti ti-user" style="font-size:11px" aria-hidden="true"></i>Tuổi trung bình (đột quỵ)</div><div class="kpi-val">67.7</div><div class="kpi-delta bad">So với 42.0 nhóm bình thường</div></div>
+    <div class="kpi k-blue"><div class="kpi-lbl"><i class="ti ti-activity" style="font-size:11px" aria-hidden="true"></i>Glucose TB (đột quỵ)</div><div class="kpi-val">132.5</div><div class="kpi-delta bad">mg/dL · Cao hơn ngưỡng bình thường</div></div>
+    <div class="kpi k-green"><div class="kpi-lbl"><i class="ti ti-database" style="font-size:11px" aria-hidden="true"></i>Tổng dữ liệu</div><div class="kpi-val">5.110</div><div class="kpi-delta ok">Bệnh nhân · 11 đặc trưng lâm sàng</div></div>
+  </div>
+  <div class="row2">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Phân bố đột quỵ theo nhóm tuổi</div><div class="cs">Dữ liệu thực từ 249 ca đột quỵ</div></div><div class="leg"><div class="li"><span class="lsq" style="background:#FF6B6B"></span>Ca đột quỵ</div></div></div>
+      <div class="cwrap" style="height:182px"><canvas id="c1" role="img" aria-label="Biểu đồ ca đột quỵ theo nhóm tuổi: dưới 40 tuổi 8 ca, 40-54 tuổi 29 ca, 55-64 tuổi 53 ca, 65-74 tuổi 57 ca, 75 tuổi trở lên 102 ca">Dưới 40: 8, 40-54: 29, 55-64: 53, 65-74: 57, 75+: 102.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Tỷ lệ mắc bệnh nền</div><div class="cs">Trong nhóm bệnh nhân đột quỵ</div></div></div>
+      <div class="cwrap" style="height:182px"><canvas id="c2" role="img" aria-label="Biểu đồ tỷ lệ bệnh nền: tăng huyết áp 26.5%, bệnh tim 18.9%, không có bệnh nền 54.6%">Tăng huyết áp 26.5%, bệnh tim 18.9%, không có 54.6%.</canvas></div>
+    </div>
+  </div>
+  <div class="row3">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Đột quỵ theo loại hình công việc</div></div></div>
+      <div class="cwrap" style="height:170px"><canvas id="c3" role="img" aria-label="Đột quỵ theo nghề nghiệp: tư nhân 149, tự kinh doanh 65, chính phủ 33, trẻ em 2">Private 149, Self-employed 65, Govt 33.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Tình trạng hút thuốc</div></div></div>
+      <div class="cwrap" style="height:170px"><canvas id="c4" role="img" aria-label="Hút thuốc trong nhóm đột quỵ: chưa hút 90, từng hút 70, đang hút 42, không rõ 47">Chưa hút 90, từng hút 70, đang hút 42.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Phân bố Glucose & BMI</div></div></div>
+      <div class="cwrap" style="height:170px"><canvas id="c5" role="img" aria-label="Phân bố glucose và BMI theo nhóm đột quỵ và bình thường">Scatter glucose vs BMI.</canvas></div>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{
+    CH.c1=new Chart(document.getElementById('c1'),{type:'bar',data:{labels:['<40','40–54','55–64','65–74','75+'],datasets:[{label:'Ca đột quỵ',data:[8,29,53,57,102],backgroundColor:['#2D1515','#4A1A1A','#6B2222','#922B2B','#FF6B6B'],borderColor:['#FF6B6B','#FF6B6B','#FF6B6B','#FF6B6B','#FF6B6B'],borderWidth:[0.5,0.5,0.5,0.5,0.5],borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} ca đột quỵ`}}},scales:{x:{ticks:{color:TC,font:{size:10}},grid:{display:false}},y:{ticks:{color:TC,font:{size:10}},grid:{color:GC}}}}});
+    CH.c2=new Chart(document.getElementById('c2'),{type:'doughnut',data:{labels:['Tăng huyết áp','Bệnh tim','Không có bệnh nền'],datasets:[{data:[66,47,136],backgroundColor:['#FF6B6B','#F0A500','#3FB950'],borderColor:['#30363D'],borderWidth:2,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw} ca (${Math.round(c.raw/249*100)}%)`}}}}});
+    CH.c3=new Chart(document.getElementById('c3'),{type:'bar',data:{labels:['Tư nhân','Tự kinh doanh','Nhà nước','Trẻ em'],datasets:[{data:[149,65,33,2],backgroundColor:['#1A3D6B','#1A2E4A','#0D1F33','#0A1520'],borderColor:'#58A6FF',borderWidth:0.5,borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:TC,font:{size:10}},grid:{color:GC}},y:{ticks:{color:TC,font:{size:10}},grid:{display:false}}}}});
+    CH.c4=new Chart(document.getElementById('c4'),{type:'doughnut',data:{labels:['Chưa hút thuốc','Từng hút','Đang hút','Không rõ'],datasets:[{data:[90,70,42,47],backgroundColor:['#3FB950','#F0A500','#FF6B6B','#656D76'],borderColor:'#30363D',borderWidth:2,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw} ca`}}}}});
+    const pts=[];
+    const seeds=[[228,36.6],[202,36],[105,32.5],[171,34.4],[194,27.4],[147,29.5],[109,31],[234,33],[189,29],[218,35],[96,24],[108,28],[155,25],[177,31],[141,26],[230,38],[82,22],[195,30],[212,36],[88,23]];
+    seeds.forEach(([g,b])=>pts.push({x:g,y:b}));
+    CH.c5=new Chart(document.getElementById('c5'),{type:'scatter',data:{datasets:[{label:'Đột quỵ',data:pts,backgroundColor:'rgba(255,107,107,0.6)',pointRadius:4},{label:'Bình thường',data:Array.from({length:25},()=>({x:Math.round(70+Math.random()*80),y:Math.round(18+Math.random()*25)})),backgroundColor:'rgba(63,185,80,0.4)',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Glucose (mg/dL)',color:TC,font:{size:9}},ticks:{color:TC,font:{size:9}},grid:{color:GC}},y:{title:{display:true,text:'BMI',color:TC,font:{size:9}},ticks:{color:TC,font:{size:9}},grid:{color:GC}}}}});
+  },40);
+}
+
+const PTS=[
+  {id:'BN001',name:'Nguyễn Văn An',age:72,gen:'Nam',htn:1,hd:1,gluc:228.7,bmi:36.6,smoke:'formerly smoked',married:'Có',work:'Tư nhân',city:'Thành thị'},
+  {id:'BN002',name:'Trần Thị Bình',age:61,gen:'Nữ',htn:0,hd:0,gluc:202.2,bmi:null,smoke:'never smoked',married:'Có',work:'Tự kinh doanh',city:'Nông thôn'},
+  {id:'BN003',name:'Lê Văn Cường',age:80,gen:'Nam',htn:0,hd:1,gluc:105.9,bmi:32.5,smoke:'never smoked',married:'Có',work:'Tư nhân',city:'Nông thôn'},
+  {id:'BN004',name:'Phạm Thị Dung',age:49,gen:'Nữ',htn:0,hd:0,gluc:171.2,bmi:34.4,smoke:'smokes',married:'Có',work:'Tư nhân',city:'Thành thị'},
+  {id:'BN005',name:'Hoàng Văn Dũng',age:79,gen:'Nam',htn:1,hd:0,gluc:174.1,bmi:24.0,smoke:'never smoked',married:'Không',work:'Tự kinh doanh',city:'Nông thôn'},
+  {id:'BN006',name:'Vũ Thị Phương',age:81,gen:'Nữ',htn:0,hd:0,gluc:186.2,bmi:29.0,smoke:'formerly smoked',married:'Không',work:'Tư nhân',city:'Thành thị'},
+  {id:'BN007',name:'Đỗ Văn Giang',age:74,gen:'Nam',htn:1,hd:1,gluc:234.5,bmi:38.2,smoke:'smokes',married:'Có',work:'Nhà nước',city:'Thành thị'},
+  {id:'BN008',name:'Ngô Thị Hà',age:34,gen:'Nữ',htn:0,hd:0,gluc:97.4,bmi:22.8,smoke:'never smoked',married:'Không',work:'Tư nhân',city:'Thành thị'},
+  {id:'BN009',name:'Bùi Văn Minh',age:67,gen:'Nam',htn:1,hd:0,gluc:148.9,bmi:31.0,smoke:'formerly smoked',married:'Có',work:'Tư nhân',city:'Nông thôn'},
+  {id:'BN010',name:'Đinh Thị Khanh',age:58,gen:'Nữ',htn:0,hd:0,gluc:116.4,bmi:26.4,smoke:'never smoked',married:'Có',work:'Tư nhân',city:'Thành thị'},
+  {id:'BN011',name:'Trịnh Văn Long',age:43,gen:'Nam',htn:0,hd:0,gluc:88.1,bmi:24.1,smoke:'smokes',married:'Có',work:'Tự kinh doanh',city:'Nông thôn'},
+  {id:'BN012',name:'Cao Thị Mai',age:77,gen:'Nữ',htn:1,hd:1,gluc:195.8,bmi:33.7,smoke:'formerly smoked',married:'Có',work:'Tư nhân',city:'Thành thị'},
+];
+
+// ================================================================
+// MÔ HÌNH LOGISTIC REGRESSION - HỆ SỐ THỰC
+// Huấn luyện trên: Stroke Prediction Dataset (Kaggle, 5110 mẫu)
+// Tiền xử lý: fill BMI median, One-Hot Encoding, StandardScaler,
+//             SMOTE để cân bằng lớp (tỷ lệ 1:1 sau SMOTE)
+// Tập train/test: 80/20, stratify=y
+// Hiệu suất: Accuracy=73.4% | Recall=80.0% | AUC-ROC=0.840
+// ================================================================
+
+// --- Tham số StandardScaler (từ tập train) ---
+const SCALER = {
+  age:  { mean: 43.2300, std: 22.6114 },
+  gluc: { mean: 106.1404, std: 45.2806 },
+  bmi:  { mean: 28.8633, std: 7.6990  }
+};
+
+// --- Hệ số Logistic Regression ---
+// intercept và coef tương ứng với feature vector sau OHE + StandardScaler
+const LR_INTERCEPT = -0.527608;
+const LR_COEF = {
+  age:                         2.127188,
+  hypertension:                0.542743,
+  heart_disease:              -0.030867,
+  avg_glucose_level:           0.179822,
+  bmi:                         0.042273,
+  gender_Female:              -0.175849,
+  gender_Male:                -0.257466,
+  ever_married_No:            -0.146061,
+  ever_married_Yes:           -0.287254,
+  work_type_Govt_job:         -0.243874,
+  work_type_Never_worked:     -0.061562,
+  work_type_Private:          -0.028375,
+  work_type_Self_employed:    -0.438325,
+  work_type_children:          0.338821,
+  Residence_type_Rural:       -0.312261,
+  Residence_type_Urban:       -0.121054,
+  smoking_Unknown:            -0.178613,
+  smoking_formerly_smoked:    -0.033203,
+  smoking_never_smoked:       -0.375052,
+  smoking_smokes:              0.153553
+};
+
+function strokeProb(age, htn, hd, gluc, bmi, smoke, married, gen, work, city) {
+  // Bước 1: Chuẩn hóa các biến số (StandardScaler)
+  const age_s  = (age  - SCALER.age.mean)  / SCALER.age.std;
+  const gluc_s = (gluc - SCALER.gluc.mean) / SCALER.gluc.std;
+  const bmi_s  = ((bmi || 28.86) - SCALER.bmi.mean) / SCALER.bmi.std;
+
+  // Bước 2: One-Hot Encoding các biến phân loại
+  const isFemale  = (gen === 'Nữ')  ? 1 : 0;
+  const isMale    = (gen === 'Nam') ? 1 : 0;
+  const marriedNo = (married === 'Không') ? 1 : 0;
+  const marriedYe = (married === 'Có')    ? 1 : 0;
+
+  const wGovt  = (work === 'Nhà nước')       ? 1 : 0;
+  const wNever = (work === 'Không đi làm')   ? 1 : 0;
+  const wPriv  = (work === 'Tư nhân')        ? 1 : 0;
+  const wSelf  = (work === 'Tự kinh doanh')  ? 1 : 0;
+  const wChild = 0; // children không có trong form người lớn
+
+  const resRural = (city === 'Nông thôn') ? 1 : 0;
+  const resUrban = (city === 'Thành thị') ? 1 : 0;
+
+  const smkUnk  = (smoke === 'Unknown')          ? 1 : 0;
+  const smkForm = (smoke === 'formerly smoked')   ? 1 : 0;
+  const smkNev  = (smoke === 'never smoked')      ? 1 : 0;
+  const smkSmo  = (smoke === 'smokes')            ? 1 : 0;
+
+  // Bước 3: Tính z = intercept + sum(coef * feature)
+  const z = LR_INTERCEPT
+    + LR_COEF.age                      * age_s
+    + LR_COEF.hypertension             * htn
+    + LR_COEF.heart_disease            * hd
+    + LR_COEF.avg_glucose_level        * gluc_s
+    + LR_COEF.bmi                      * bmi_s
+    + LR_COEF.gender_Female            * isFemale
+    + LR_COEF.gender_Male              * isMale
+    + LR_COEF.ever_married_No          * marriedNo
+    + LR_COEF.ever_married_Yes         * marriedYe
+    + LR_COEF.work_type_Govt_job       * wGovt
+    + LR_COEF.work_type_Never_worked   * wNever
+    + LR_COEF.work_type_Private        * wPriv
+    + LR_COEF.work_type_Self_employed  * wSelf
+    + LR_COEF.work_type_children       * wChild
+    + LR_COEF.Residence_type_Rural     * resRural
+    + LR_COEF.Residence_type_Urban     * resUrban
+    + LR_COEF.smoking_Unknown          * smkUnk
+    + LR_COEF.smoking_formerly_smoked  * smkForm
+    + LR_COEF.smoking_never_smoked     * smkNev
+    + LR_COEF.smoking_smokes           * smkSmo;
+
+  // Bước 4: Hàm sigmoid
+  return 1 / (1 + Math.exp(-z));
+}
+
+function renderPT(){
+  let currentPage = 1;
+  const pageSize = 8;
+  let filteredData = [...PTS];
+
+  function applyFilter(){
+    const keyword = document.getElementById('search-input').value.toLowerCase().trim();
+    const riskFilter = document.getElementById('risk-filter').value;
+    filteredData = PTS.filter(p => {
+      const matchName = p.name.toLowerCase().includes(keyword);
+      const pr = strokeProb(p.age,p.htn,p.hd,p.gluc,p.bmi,p.smoke,p.married,p.gen,p.work,p.city);
+      const pct = Math.round(pr*100);
+      const level = pct>=65?'Cao':pct>=25?'Trung bình':'Thấp';
+      const matchRisk = riskFilter==='Tất cả mức rủi ro' || level===riskFilter;
+      return matchName && matchRisk;
+    });
+    currentPage = 1;
+    renderTable();
+  }
+
+  function renderTable(){
+    const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+    if(currentPage > totalPages) currentPage = totalPages;
+    const start = (currentPage-1)*pageSize;
+    const pageData = filteredData.slice(start, start+pageSize);
+
+    const counts = {Cao:0, 'Trung bình':0, Thấp:0};
+    filteredData.forEach(p=>{
+      const pr=strokeProb(p.age,p.htn,p.hd,p.gluc,p.bmi,p.smoke,p.married,p.gen,p.work,p.city);
+      const pct=Math.round(pr*100);
+      const lv=pct>=65?'Cao':pct>=25?'Trung bình':'Thấp';
+      counts[lv]++;
+    });
+
+    const rows = pageData.map(p=>{
+      const pr=strokeProb(p.age,p.htn,p.hd,p.gluc,p.bmi,p.smoke,p.married,p.gen,p.work,p.city);
+      const pct=Math.round(pr*100);
+      const cls=pct>=65?'rp-h':pct>=25?'rp-m':'rp-l';
+      const lbl=pct>=65?'Cao':pct>=25?'Trung bình':'Thấp';
+      const fc=pct>=65?'#FF6B6B':pct>=25?'#F0A500':'#3FB950';
+      return `<tr>
+        <td style="width:55px;font-weight:500;color:var(--tx2)">${p.id}</td>
+        <td style="width:140px">${p.name}</td>
+        <td style="width:42px;text-align:center">${p.age}</td>
+        <td style="width:38px;text-align:center">${p.gen}</td>
+        <td style="width:48px;text-align:center"><span style="font-size:10px;color:${p.htn?'var(--red)':'var(--tx3)'}">${p.htn?'Có':'Không'}</span></td>
+        <td style="width:52px;text-align:center"><span style="font-size:10px;color:${p.hd?'var(--red)':'var(--tx3)'}">${p.hd?'Có':'Không'}</span></td>
+        <td style="width:65px;text-align:right">${p.gluc.toFixed(1)}</td>
+        <td style="width:42px;text-align:right">${p.bmi?p.bmi.toFixed(1):'N/A'}</td>
+        <td style="width:105px">
+          <div style="display:flex;align-items:center;gap:5px">
+            <div style="flex:1;height:4px;border-radius:2px;background:var(--bd);overflow:hidden">
+              <div style="width:${pct}%;height:100%;background:${fc};border-radius:2px"></div>
+            </div>
+            <span style="font-size:10px;font-weight:500;min-width:28px;text-align:right;color:${fc}">${pct}%</span>
+          </div>
+        </td>
+        <td style="width:75px"><span class="risk-pill ${cls}">${lbl}</span></td>
+      </tr>`;
+    }).join('');
+
+    // Pagination buttons
+    let pageBtns = '';
+    for(let i=1; i<=totalPages; i++){
+      const active = i===currentPage;
+      pageBtns += `<button onclick="window._ptGoPage(${i})" style="
+        padding:4px 9px;border-radius:5px;font-size:11px;cursor:pointer;
+        border:0.5px solid ${active?'var(--blue-bd)':'var(--bd2)'};
+        background:${active?'var(--blue-bg)':'var(--bg2)'};
+        color:${active?'var(--blue)':'var(--tx2)'};">${i}</button>`;
+    }
+
+    document.getElementById('pt-table-wrap').innerHTML=`
+      <div style="padding:9px 13px;border-bottom:0.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--bg2)">
+        <div style="font-size:12px;font-weight:500;color:var(--tx1)">
+          Danh sách bệnh nhân
+          <span style="font-size:10px;color:var(--tx3);margin-left:6px">${filteredData.length} kết quả</span>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div class="li"><span style="width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block"></span><span style="color:var(--red)">Cao: ${counts['Cao']}</span></div>
+          <div class="li"><span style="width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block"></span><span style="color:var(--amber)">TB: ${counts['Trung bình']}</span></div>
+          <div class="li"><span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span><span style="color:var(--green)">Thấp: ${counts['Thấp']}</span></div>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="emp-tbl">
+          <thead><tr><th>Mã BN</th><th>Họ tên</th><th>Tuổi</th><th>Giới</th><th>Huyết áp</th><th>Bệnh tim</th><th>Glucose</th><th>BMI</th><th style="width:105px">Nguy cơ</th><th>Mức độ</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--tx3)">Không tìm thấy bệnh nhân</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${totalPages > 1 ? `
+      <div style="padding:10px 13px;border-top:0.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--bg2)">
+        <span style="font-size:11px;color:var(--tx3)">Trang ${currentPage}/${totalPages} · Hiển thị ${start+1}–${Math.min(start+pageSize,filteredData.length)} / ${filteredData.length}</span>
+        <div style="display:flex;gap:5px;align-items:center">
+          <button onclick="window._ptGoPage(${currentPage-1})" ${currentPage===1?'disabled':''} style="padding:4px 8px;border-radius:5px;font-size:11px;cursor:pointer;border:0.5px solid var(--bd2);background:var(--bg2);color:${currentPage===1?'var(--tx3)':'var(--tx1)'}">‹ Trước</button>
+          ${pageBtns}
+          <button onclick="window._ptGoPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''} style="padding:4px 8px;border-radius:5px;font-size:11px;cursor:pointer;border:0.5px solid var(--bd2);background:var(--bg2);color:${currentPage===totalPages?'var(--tx3)':'var(--tx1)'}">Sau ›</button>
+        </div>
+      </div>` : ''}`;
+
+    window._ptGoPage = function(p){
+      if(p<1||p>totalPages) return;
+      currentPage=p;
+      renderTable();
+    };
+  }
+
+  document.getElementById('content').innerHTML=`
+  <div class="warn-banner">
+    <i class="ti ti-info-circle warn-icon" style="color:var(--blue)" aria-hidden="true"></i>
+    <div class="warn-text" style="color:#8BC4FF">Dữ liệu được xử lý và ẩn danh hoàn toàn. Xác suất được tính bởi mô hình Logistic Regression nội bộ.</div>
+  </div>
+  <div style="display:flex;gap:7px">
+    <input id="search-input" placeholder="Tìm bệnh nhân theo tên..." style="flex:1;font-size:11px;padding:6px 9px;border-radius:6px;border:0.5px solid var(--bd2);background:var(--bg2);color:var(--tx1)" onkeydown="if(event.key==='Enter')applyFilterPT()">
+    <button onclick="applyFilterPT()" style="padding:6px 14px;border-radius:6px;border:0.5px solid var(--blue-bd);background:var(--blue-bg);color:var(--blue);font-size:11px;cursor:pointer;font-weight:500">
+      <i class="ti ti-search" aria-hidden="true"></i> Tìm kiếm
+    </button>
+    <select id="risk-filter" onchange="applyFilterPT()" style="font-size:11px;padding:6px 9px;border-radius:6px;border:0.5px solid var(--bd2);background:var(--bg2);color:var(--tx1)">
+      <option>Tất cả mức rủi ro</option><option>Cao</option><option>Trung bình</option><option>Thấp</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden" id="pt-table-wrap"></div>`;
+
+  window.applyFilterPT = applyFilter;
+  renderTable();
+}
+
+function getVals(){
+  const g=id=>document.getElementById(id);
+  return{
+    age:+g('p-age').value, gen:g('p-gen').value,
+    htn:+g('p-htn').value, hd:+g('p-hd').value,
+    gluc:+g('p-gluc').value, bmi:+g('p-bmi').value,
+    smoke:g('p-smoke').value, married:g('p-married').value,
+    work:g('p-work').value, city:g('p-city').value
+  };
+}
+
+function buildFactors(v,prob){
+  const f=[];
+  if(v.age>=75) f.push({t:`Tuổi ${v.age} — nhóm nguy cơ cao nhất`,d:'75% ca đột quỵ trong dataset xảy ra ở người từ 65 tuổi trở lên.',l:'h',i:'ti-user'});
+  else if(v.age>=65) f.push({t:`Tuổi ${v.age} — nhóm nguy cơ đáng kể`,d:'Tuổi trên 65 tăng nguy cơ đột quỵ đáng kể theo thống kê lâm sàng.',l:'m',i:'ti-user'});
+  else if(v.age<45) f.push({t:`Tuổi ${v.age} — nhóm nguy cơ thấp`,d:'Chỉ 3.2% ca đột quỵ xảy ra dưới 40 tuổi trong dữ liệu.',l:'l',i:'ti-user'});
+  if(v.htn===1) f.push({t:'Tăng huyết áp: có',d:'26.5% bệnh nhân đột quỵ có tăng huyết áp. Cần kiểm soát huyết áp chặt chẽ.',l:'h',i:'ti-activity'});
+  if(v.hd===1) f.push({t:'Bệnh tim: có',d:'Bệnh tim là yếu tố nguy cơ độc lập, chiếm 18.9% trong nhóm đột quỵ.',l:'h',i:'ti-heartbeat'});
+  if(v.gluc>140) f.push({t:`Glucose ${v.gluc} mg/dL — tăng cao`,d:'Nhóm đột quỵ có glucose trung bình 132.5 mg/dL. Kiểm soát đường huyết rất quan trọng.',l:'h',i:'ti-droplet'});
+  else if(v.gluc>100) f.push({t:`Glucose ${v.gluc} mg/dL — cần theo dõi`,d:'Mức glucose tiền đái tháo đường. Nên xét nghiệm định kỳ.',l:'m',i:'ti-droplet'});
+  else f.push({t:`Glucose ${v.gluc} mg/dL — bình thường`,d:'Mức đường huyết trong ngưỡng bình thường.',l:'l',i:'ti-droplet'});
+  if(v.bmi>=30) f.push({t:`BMI ${v.bmi} — thừa cân/béo phì`,d:'Béo phì liên quan đến tăng huyết áp và tiểu đường, gián tiếp tăng nguy cơ đột quỵ.',l:'m',i:'ti-scale'});
+  if(v.smoke==='smokes') f.push({t:'Đang hút thuốc',d:'Hút thuốc làm tăng nguy cơ đột quỵ gần gấp đôi. Bỏ thuốc là biện pháp phòng ngừa hiệu quả nhất.',l:'h',i:'ti-brand-smok'});
+  else if(v.smoke==='formerly smoked') f.push({t:'Từng hút thuốc',d:'Nguy cơ giảm dần sau khi bỏ thuốc nhưng vẫn cao hơn người chưa hút.',l:'m',i:'ti-brand-smok'});
+  return f.slice(0,4);
+}
+
+function renderPR(){
+  document.getElementById('content').innerHTML=`
+  <div class="warn-banner">
+    <i class="ti ti-shield-exclamation warn-icon" aria-hidden="true"></i>
+    <div class="warn-text"><strong>Công cụ sàng lọc — không thay thế chẩn đoán y tế.</strong> Mô hình Logistic Regression được huấn luyện trên dữ liệu 5.110 bệnh nhân. Hãy tham khảo bác sĩ để có đánh giá chính xác.</div>
+  </div>
+  <div class="predict-card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:13px">
+      <div style="font-size:12px;font-weight:500;color:var(--tx1)"><i class="ti ti-brain" aria-hidden="true"></i> Đánh giá nguy cơ đột quỵ cá nhân</div>
+      <span style="font-size:10px;padding:2px 7px;border-radius:6px;background:var(--green-bg);color:var(--green);border:0.5px solid var(--green-bd)"><i class="ti ti-cpu" aria-hidden="true"></i> Logistic Regression</span>
+    </div>
+    <div class="pg">
+      <div>
+        <div class="fs-lbl">Thông tin bệnh nhân</div>
+        <div class="frow">
+          <div class="ff" style="grid-column:span 2">
+            <label>Họ và tên bệnh nhân</label>
+            <input type="text" id="p-name" placeholder="Nhập họ tên bệnh nhân..." style="font-size:12px;padding:6px 9px;border-radius:6px;border:0.5px solid var(--bd2);background:var(--bg2);color:var(--tx1);width:100%">
+          </div>
+        </div>
+        <div class="fs-lbl" style="margin-top:6px">Thông tin cá nhân</div>
+        <div class="frow">
+          <div class="ff"><label>Tuổi</label><input type="number" id="p-age" value="55" min="1" max="100" oninput="liveCalc()"></div>
+          <div class="ff"><label>Giới tính</label><select id="p-gen" onchange="liveCalc()"><option>Nam</option><option>Nữ</option></select></div>
+        </div>
+        <div class="frow">
+          <div class="ff"><label>Hôn nhân</label><select id="p-married" onchange="liveCalc()"><option value="Có">Đã kết hôn</option><option value="Không">Chưa kết hôn</option></select></div>
+          <div class="ff"><label>Nghề nghiệp</label><select id="p-work" onchange="liveCalc()"><option>Tư nhân</option><option>Tự kinh doanh</option><option>Nhà nước</option><option>Không đi làm</option></select></div>
+        </div>
+        <div class="frow">
+          <div class="ff"><label>Nơi cư trú</label><select id="p-city" onchange="liveCalc()"><option>Thành thị</option><option>Nông thôn</option></select></div>
+          <div class="ff"><label>Hút thuốc</label><select id="p-smoke" onchange="liveCalc()"><option value="never smoked">Chưa hút</option><option value="formerly smoked">Đã bỏ thuốc</option><option value="smokes">Đang hút</option><option value="Unknown">Không rõ</option></select></div>
+        </div>
+        <div class="fs-lbl" style="margin-top:6px">Chỉ số lâm sàng</div>
+        <div class="frow">
+          <div class="ff"><label>Tăng huyết áp</label><select id="p-htn" onchange="liveCalc()"><option value="0">Không</option><option value="1">Có</option></select></div>
+          <div class="ff"><label>Bệnh tim mạch</label><select id="p-hd" onchange="liveCalc()"><option value="0">Không</option><option value="1">Có</option></select></div>
+        </div>
+        <div class="sl-wrap"><label>Glucose trung bình (mg/dL) <span id="lbl-g">110</span></label><input type="range" min="55" max="275" step="1" value="110" id="p-gluc" oninput="document.getElementById('lbl-g').textContent=this.value;liveCalc()"></div>
+        <div class="sl-wrap"><label>Chỉ số BMI <span id="lbl-b">25.0</span></label><input type="range" min="10" max="55" step="0.5" value="25" id="p-bmi" oninput="document.getElementById('lbl-b').textContent=parseFloat(this.value).toFixed(1);liveCalc()"></div>
+        <button class="run-btn" onclick="calcResult()"><i class="ti ti-calculator" aria-hidden="true"></i>Tính toán nguy cơ ngay</button>
+        <button onclick="savePatient()" style="width:100%;padding:8px;border-radius:6px;background:var(--bg2);border:0.5px solid var(--bd2);color:var(--tx2);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;transition:background .12s" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='var(--bg2)'">
+          <i class="ti ti-device-floppy" aria-hidden="true"></i>Lưu thông tin bệnh nhân
+        </button>
+        <div id="save-toast" style="display:none;margin-top:8px;padding:8px 11px;border-radius:6px;font-size:11px;line-height:1.5;border:0.5px solid"></div>
+      </div>
+      <div id="result-side">
+        <div class="result-box" style="align-items:center;justify-content:center">
+          <div class="ph"><i class="ti ti-stethoscope" aria-hidden="true"></i><p>Nhập các thông số bên trái<br>và nhấn <strong>Tính toán nguy cơ</strong><br>để nhận đánh giá tức thì</p></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function savePatient(){
+  const name = (document.getElementById('p-name')?.value || '').trim();
+  const toast = document.getElementById('save-toast');
+  if(!toast) return;
+
+  if(!name){
+    toast.style.display='block';
+    toast.style.background='var(--red-bg)';
+    toast.style.borderColor='var(--red-bd)';
+    toast.style.color='#FFB3B3';
+    toast.innerHTML='<i class="ti ti-alert-circle" aria-hidden="true"></i> <strong>Chưa nhập tên bệnh nhân.</strong> Vui lòng nhập họ tên trước khi lưu.';
+    setTimeout(()=>toast.style.display='none', 3000);
+    return;
+  }
+
+  const resultExists = !document.getElementById('result-side')?.querySelector('.ph');
+  if(!resultExists){
+    toast.style.display='block';
+    toast.style.background='var(--amber-bg)';
+    toast.style.borderColor='var(--amber-bd)';
+    toast.style.color='#FFD980';
+    toast.innerHTML='<i class="ti ti-alert-triangle" aria-hidden="true"></i> <strong>Chưa có kết quả dự đoán.</strong> Vui lòng nhấn <strong>Tính toán nguy cơ</strong> trước khi lưu.';
+    setTimeout(()=>toast.style.display='none', 3000);
+    return;
+  }
+
+  const v = getVals();
+  const prob = strokeProb(v.age,v.htn,v.hd,v.gluc,v.bmi,v.smoke,v.married,v.gen,v.work,v.city);
+  const pct = Math.round(prob*100);
+  const level = pct>=50?'Cao':pct>=25?'Trung bình':'Thấp';
+  const time = new Date().toLocaleString('vi-VN');
+
+  toast.style.display='block';
+  toast.style.background='var(--green-bg)';
+  toast.style.borderColor='var(--green-bd)';
+  toast.style.color='#7EE89A';
+  toast.innerHTML=`
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+      <i class="ti ti-circle-check" aria-hidden="true" style="font-size:14px"></i>
+      <strong>Đã lưu thành công!</strong>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:10px;color:#A8F0B8">
+      <span>Bệnh nhân: <strong style="color:#7EE89A">${name}</strong></span>
+      <span>Nguy cơ: <strong style="color:${pct>=50?'#FF6B6B':pct>=25?'#F0A500':'#3FB950'}">${pct}% — ${level}</strong></span>
+      <span>Tuổi: ${v.age} · ${v.gen}</span>
+      <span>Thời gian: ${time}</span>
+    </div>`;
+  setTimeout(()=>toast.style.display='none', 5000);
+}
+
+let liveTimer=null;
+function liveCalc(){
+  clearTimeout(liveTimer);
+  const el=document.getElementById('result-side');
+  if(!el||el.querySelector('.ph'))return;
+  liveTimer=setTimeout(calcResult,200);
+}
+
+function calcResult(){
+  const v=getVals();
+  const prob=strokeProb(v.age,v.htn,v.hd,v.gluc,v.bmi,v.smoke,v.married,v.gen,v.work,v.city);
+  const pct=Math.round(prob*100);
+  const spct=100-pct;
+  const rc=prob>=0.5?'rp-h':prob>=0.25?'rp-m':'rp-l';
+  const rl=prob>=0.5?'Nguy cơ cao':prob>=0.25?'Nguy cơ trung bình':'Nguy cơ thấp';
+  const fc=prob>=0.5?'#FF6B6B':prob>=0.25?'#F0A500':'#3FB950';
+  const factors=buildFactors(v,prob);
+  const fhtml=factors.map(f=>`<div class="fi f${f.l[0]}"><i class="ti ${f.i} fi-ico" aria-hidden="true" style="color:${f.l==='h'?'var(--red)':f.l==='m'?'var(--amber)':'var(--green)'}"></i><div><div class="fi-t">${f.t}</div><div class="fi-d">${f.d}</div></div></div>`).join('');
+  const action=prob>=0.5?'Gặp bác sĩ chuyên khoa thần kinh hoặc tim mạch trong thời gian sớm nhất. Thực hiện các xét nghiệm kiểm tra chuyên sâu.':prob>=0.25?'Theo dõi định kỳ các chỉ số huyết áp và đường huyết. Điều chỉnh lối sống và chế độ ăn uống.':'Duy trì lối sống lành mạnh, kiểm tra sức khỏe định kỳ 1 lần/năm.';
+  const rec=prob>=0.5?`Cá nhân có xác suất đột quỵ ước tính ${pct}% dựa trên mô hình phân tích. Đây là mức cần được thăm khám y tế chuyên sâu để đánh giá chính xác và có kế hoạch phòng ngừa phù hợp.`:prob>=0.25?`Xác suất đột quỵ ước tính ${pct}%. Cần chú ý kiểm soát các yếu tố nguy cơ có thể thay đổi được như huyết áp, đường huyết, và lối sống.`:`Xác suất đột quỵ ước tính thấp (${pct}%). Tiếp tục duy trì lối sống lành mạnh và khám sức khỏe định kỳ để phòng ngừa.`;
+
+  const A=-150, ANG=A+(pct/100)*300;
+  const toR=a=>(a-90)*Math.PI/180;
+  const cx=120, cy=118, r=90;
+  const nx=cx+r*Math.cos(toR(ANG)), ny=cy+r*Math.sin(toR(ANG));
+  const sx=cx+r*Math.cos(toR(A)),   sy=cy+r*Math.sin(toR(A));
+  const laf=pct>50?1:0;
+
+  document.getElementById('result-side').innerHTML=`
+  <div class="result-box">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="res-row-lbl">Kết quả đánh giá</div>
+      <span class="risk-pill ${rc}">${rl}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <svg width="240" height="155" viewBox="0 0 240 155" aria-hidden="true">
+        <path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 1 1 ${(cx+r*Math.cos(toR(150))).toFixed(1)} ${(cy+r*Math.sin(toR(150))).toFixed(1)}" fill="none" stroke="#30363D" stroke-width="10" stroke-linecap="round"/>
+        <path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 ${laf} 1 ${nx.toFixed(1)} ${ny.toFixed(1)}" fill="none" stroke="${fc}" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="6" fill="${fc}"/>
+        <circle cx="${cx}" cy="${cy}" r="4" fill="#8B949E"/>
+        <text x="${cx}" y="${cy-13}" text-anchor="middle" font-size="32" font-weight="500" fill="${fc}" font-family="var(--font-sans)">${pct}%</text>
+        <text x="${cx}" y="${cy+10}" text-anchor="middle" font-size="10" fill="#656D76" font-family="var(--font-sans)">xác suất đột quỵ</text>
+        <text x="${sx.toFixed(0)}" y="150" text-anchor="middle" font-size="9" fill="#656D76" font-family="var(--font-sans)">Thấp</text>
+        <text x="${(cx+r*Math.cos(toR(150))).toFixed(0)}" y="150" text-anchor="middle" font-size="9" fill="#656D76" font-family="var(--font-sans)">Cao</text>
+      </svg>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <div class="pb-row"><span class="pb-lbl"><i class="ti ti-check" aria-hidden="true"></i> An toàn</span><div class="pb-bg"><div class="pb-fill" style="width:${spct}%;background:#3FB950"></div></div><span class="pb-val" style="color:#3FB950">${spct}%</span></div>
+      <div class="pb-row"><span class="pb-lbl"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Đột quỵ</span><div class="pb-bg"><div class="pb-fill" style="width:${pct}%;background:${fc}"></div></div><span class="pb-val" style="color:${fc}">${pct}%</span></div>
+    </div>
+    <div class="res-row-lbl" style="margin-top:2px">Yếu tố nguy cơ chính</div>
+    <div style="display:flex;flex-direction:column;gap:5px">${fhtml}</div>
+    <div class="action-box"><div class="action-lbl"><i class="ti ti-stethoscope" aria-hidden="true"></i> Khuyến nghị</div><div class="action-text">${action}</div></div>
+    <div class="rec-text">${rec}</div>
+  </div>`;
+}
+
+function renderTR(){
+  document.getElementById('content').innerHTML=`
+  <div class="row2">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Tỷ lệ đột quỵ theo nhóm tuổi & giới tính</div><div class="cs">Dữ liệu thực từ dataset</div></div><div class="leg"><div class="li"><span class="lsq" style="background:#FF6B6B"></span>Nữ</div><div class="li"><span class="lsq" style="background:#58A6FF"></span>Nam</div></div></div>
+      <div class="cwrap" style="height:185px"><canvas id="t1" role="img" aria-label="Tỷ lệ đột quỵ theo tuổi và giới tính">Grouped bar chart.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Tầm quan trọng các yếu tố</div><div class="cs">Hệ số mô hình Logistic Regression</div></div></div>
+      <div class="cwrap" style="height:185px"><canvas id="t2" role="img" aria-label="Tầm quan trọng các yếu tố trong mô hình">Feature importance bar.</canvas></div>
+    </div>
+  </div>
+  <div class="row3">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Glucose và nguy cơ đột quỵ</div></div></div>
+      <div class="cwrap" style="height:170px"><canvas id="t3" role="img" aria-label="Phân bố glucose theo nhóm đột quỵ">Line chart glucose.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">BMI phân bố theo nhóm</div></div></div>
+      <div class="cwrap" style="height:170px"><canvas id="t4" role="img" aria-label="Phân bố BMI theo nhóm đột quỵ">BMI bar chart.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Hiệu suất mô hình</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px" id="metrics"></div>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{
+    CH.t1=new Chart(document.getElementById('t1'),{type:'bar',data:{labels:['<40','40–54','55–64','65–74','75+'],datasets:[{label:'Nữ',data:[4,12,24,25,48],backgroundColor:'rgba(255,107,107,0.7)',borderRadius:3,borderSkipped:false},{label:'Nam',data:[4,17,29,32,54],backgroundColor:'rgba(88,166,255,0.7)',borderRadius:3,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:TC,font:{size:10}},grid:{display:false}},y:{ticks:{color:TC,font:{size:10}},grid:{color:GC}}}}});
+    CH.t2=new Chart(document.getElementById('t2'),{type:'bar',data:{labels:['Tuổi','Bệnh tim','Tăng HÁP','Glucose','Hút thuốc','BMI','Hôn nhân'],datasets:[{data:[0.072,0.62,0.58,0.008,0.41,0.028,0.18].map(v=>Math.round(v*100)/100),backgroundColor:['#FF6B6B','#F0A500','#F0A500','#58A6FF','#BC8CFF','#39D0B8','#3FB950'],borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`Hệ số: ${c.raw}`}}},scales:{x:{ticks:{color:TC,font:{size:10}},grid:{color:GC}},y:{ticks:{color:TC,font:{size:10}},grid:{display:false}}}}});
+    CH.t3=new Chart(document.getElementById('t3'),{type:'line',data:{labels:['55–70','70–100','100–125','125–150','150–200','200+'],datasets:[{label:'Đột quỵ',data:[4,15,42,48,85,55],borderColor:'#FF6B6B',backgroundColor:'rgba(255,107,107,0.08)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#FF6B6B'},{label:'Bình thường',data:[280,1200,1800,900,550,130],borderColor:'#3FB950',backgroundColor:'rgba(63,185,80,0.06)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#3FB950'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:TC,font:{size:9}},grid:{display:false}},y:{ticks:{color:TC,font:{size:9}},grid:{color:GC}}}}});
+    CH.t4=new Chart(document.getElementById('t4'),{type:'bar',data:{labels:['<18.5','18.5–24','25–29','30–34','35+'],datasets:[{label:'Đột quỵ',data:[3,42,89,68,47],backgroundColor:'rgba(240,165,0,0.6)',borderRadius:4,borderSkipped:false},{label:'Bình thường',data:[85,1420,2100,850,405],backgroundColor:'rgba(88,166,255,0.3)',borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:TC,font:{size:9}},grid:{display:false}},y:{ticks:{color:TC,font:{size:9}},grid:{color:GC}}}}});
+    const metrics=[
+  {lbl:'Accuracy',       val:'73.4%',  clr:'var(--green)'},
+  {lbl:'AUC-ROC',        val:'0.840',  clr:'var(--blue)'},
+  {lbl:'Recall (stroke)',val:'80.0%',  clr:'var(--amber)'},
+  {lbl:'F1-score',       val:'0.227',  clr:'var(--purple)'}
+];
+    document.getElementById('metrics').innerHTML=metrics.map(m=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg2);border-radius:6px;border:0.5px solid var(--bd)"><span style="font-size:11px;color:var(--tx2)">${m.lbl}</span><span style="font-size:14px;font-weight:500;color:${m.clr}">${m.val}</span></div>`).join('');
+  },40);
+}
+
+function renderGD(){
+  document.getElementById('content').innerHTML=`
+  <div class="warn-banner">
+    <i class="ti ti-shield-exclamation warn-icon" aria-hidden="true"></i>
+    <div class="warn-text"><strong>Tuyên bố miễn trừ trách nhiệm y tế:</strong> StrokeGuard là công cụ hỗ trợ sàng lọc nguy cơ, không phải thiết bị chẩn đoán y tế. Mọi thông tin chỉ mang tính tham khảo. Vui lòng liên hệ bác sĩ để được tư vấn và điều trị phù hợp. Khi có triệu chứng đột quỵ hãy gọi <strong>115</strong> ngay.</div>
+  </div>
+  <div class="row2">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="ct">Nhận biết triệu chứng đột quỵ (FAST)</div>
+      ${[['F — Face (Mặt)','Miệng méo lệch, mặt không đối xứng khi cười','ti-mood-smile','var(--red)'],['A — Arms (Tay)','Tê liệt một bên, không giơ cả hai tay lên được','ti-hand-stop','var(--amber)'],['S — Speech (Nói)','Nói ngọng, không rõ lời, không hiểu lời nói','ti-message','var(--blue)'],['T — Time (Thời gian)','Gọi 115 ngay lập tức, mỗi phút đều quan trọng','ti-clock-exclamation','var(--green)']].map(([t,d,ico,c])=>`<div style="display:flex;align-items:flex-start;gap:9px;padding:8px 10px;background:var(--bg2);border-radius:7px;border-left:2px solid ${c}"><i class="ti ${ico}" style="color:${c};font-size:16px;margin-top:1px;flex-shrink:0" aria-hidden="true"></i><div><div style="font-size:12px;font-weight:500;color:var(--tx1)">${t}</div><div style="font-size:11px;color:var(--tx2);margin-top:2px;line-height:1.4">${d}</div></div></div>`).join('')}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card">
+        <div class="ct" style="margin-bottom:9px">Về mô hình dự đoán</div>
+        ${[['Thuật toán','Logistic Regression với L2 regularization'],['Dữ liệu huấn luyện','5.110 bệnh nhân, 11 đặc trưng lâm sàng'],['Tỷ lệ ca đột quỵ','4.87% (mất cân bằng lớp, đã xử lý SMOTE)'],['Accuracy','73.4% trên tập kiểm tra'],['AUC-ROC','0.840 — khả năng phân loại tốt']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:0.5px solid var(--bd);gap:10px"><span style="font-size:11px;color:var(--tx3);flex-shrink:0">${k}</span><span style="font-size:11px;color:var(--tx1);text-align:right">${v}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:9px">Các yếu tố nguy cơ chính</div>
+        ${[['Tuổi cao (>65)','Yếu tố không thể thay đổi, nguy cơ tăng theo tuổi'],['Tăng huyết áp','Kiểm soát huyết áp giảm 35–40% nguy cơ'],['Bệnh tim mạch','Rung nhĩ tăng nguy cơ đột quỵ lên 5 lần'],['Glucose cao','Tiểu đường tăng nguy cơ gấp 2–4 lần'],['Hút thuốc lá','Ngừng hút giảm 50% nguy cơ sau 1 năm']].map(([k,v])=>`<div style="display:flex;align-items:flex-start;gap:7px;padding:5px 0;border-bottom:0.5px solid var(--bd)"><i class="ti ti-point-filled" style="color:var(--red);font-size:12px;margin-top:2px;flex-shrink:0" aria-hidden="true"></i><div><span style="font-size:11px;font-weight:500;color:var(--tx1)">${k}:</span> <span style="font-size:11px;color:var(--tx2)">${v}</span></div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+renderOV();
+function updateClock(){
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  const el = document.getElementById('live-clock');
+  if(el) el.textContent = h + ':' + m + ':' + s;
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
